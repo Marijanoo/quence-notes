@@ -14,6 +14,8 @@ let fails = 0;
 const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) fails++; };
 const launch = (extra = [], dir = ud) => _electron.launch({ executablePath: exe, args: ["--no-sandbox", "--disable-gpu", `--user-data-dir=${dir}`, ROOT, ...extra] });
 const text = (p, s) => p.locator(s).innerText();
+// The status bar repaints on the next animation frame, so wait for it instead of reading it straight away.
+const shows = (p, sel, value) => p.waitForFunction(([s, v]) => document.querySelector(s)?.textContent === v, [sel, value], { timeout: 4000 }).then(() => true, () => false);
 writeFileSync(`${S}/files/crlf.txt`, "line one\r\nline two\r\nline three\r\n");
 writeFileSync(`${S}/files/u16.txt`, Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from("héllo\nwörld\n", "utf16le")]));
 let app = await launch([`${S}/files/crlf.txt`, `${S}/files/u16.txt`]);
@@ -22,10 +24,10 @@ await p.waitForSelector(".tab");
 await p.waitForTimeout(800);
 ok((await p.locator(".tab").count()) === 2, "two tabs opened from the command line (empty untitled tab replaced)");
 ok((await text(p, ".tab.active .name")) === "u16.txt", "last file is active");
-ok((await text(p, "#st-enc")) === "UTF-16 LE", "UTF-16 LE detected: " + (await text(p, "#st-enc")));
+ok(await shows(p, "#st-enc", "UTF-16 LE"), "UTF-16 LE detected");
 ok((await p.inputValue(".editor:not([hidden])")) === "héllo\nwörld\n", "UTF-16 text decoded");
 await p.click(".tab >> nth=0");
-ok((await text(p, "#st-eol")) === "Windows (CRLF)", "CRLF detected");
+ok(await shows(p, "#st-eol", "Windows (CRLF)"), "CRLF detected");
 ok((await p.inputValue(".editor:not([hidden])")) === "line one\nline two\nline three\n", "CRLF normalised in the editor");
 
 // edit + save keeps CRLF
@@ -33,7 +35,7 @@ await p.click(".editor:not([hidden])");
 await p.keyboard.press("Control+End");
 await p.keyboard.type("added");
 ok(await p.locator(".tab.active.dirty").count() === 1, "typing marks the tab modified");
-ok((await text(p, "#st-pos")) === "Ln 4, Col 6", "status position: " + (await text(p, "#st-pos")));
+ok(await shows(p, "#st-pos", "Ln 4, Col 6"), "status position: " + (await text(p, "#st-pos")));
 await p.keyboard.press("Control+s");
 await p.waitForTimeout(500);
 ok(await p.locator(".tab.dirty").count() === 0, "save clears the modified dot");
@@ -63,11 +65,11 @@ await p.keyboard.press("Control+g");
 await p.fill(".dialog input", "3");
 await p.keyboard.press("Enter");
 await p.waitForTimeout(150);
-ok((await text(p, "#st-pos")) === "Ln 3, Col 1", "go to line: " + (await text(p, "#st-pos")));
+ok(await shows(p, "#st-pos", "Ln 3, Col 1"), "go to line: " + (await text(p, "#st-pos")));
 
 // zoom
 await p.keyboard.press("Control+=");
-ok((await text(p, "#st-zoom")) === "110%", "zoom in");
+ok(await shows(p, "#st-zoom", "110%"), "zoom in");
 
 // unsaved untitled tab, then session restore
 await p.keyboard.press("Control+n");
@@ -84,7 +86,7 @@ const names = await p.locator(".tab .name").allInnerTexts();
 ok(names.join(",") === "crlf.txt,u16.txt,Untitled", "tab names restored: " + names);
 ok((await p.inputValue(".editor:not([hidden])")) === "remember me", "unsaved text restored");
 ok(await p.locator(".tab.active.dirty").count() === 1, "restored tab is still marked modified");
-ok((await text(p, "#st-zoom")) === "110%", "zoom setting persisted");
+ok(await shows(p, "#st-zoom", "110%"), "zoom setting persisted");
 
 // external change: a clean tab reloads silently, a modified tab asks first
 writeFileSync(`${S}/files/u16.txt`, "changed outside\n");
