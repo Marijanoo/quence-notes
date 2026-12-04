@@ -1,0 +1,110 @@
+{
+  "name": "quence-notes",
+  "productName": "QuenceNotes",
+  "version": "1.0.0",
+  "description": "A fast, minimal notepad with tabs",
+  "author": "Marijanoo",
+  "license": "MIT",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --no-warnings --test test/*.test.ts",
+    "start": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:linux": "npm run build && electron-builder --linux --publish never",
+    "e2e": "node test/e2e.mjs"
+  },
+  "build": {
+    "appId": "com.quence.notes",
+    "productName": "QuenceNotes",
+    "directories": {
+      "output": "dist-app"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "dist/**/*",
+      "package.json"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "txt",
+        "name": "Text document",
+        "role": "Editor"
+      },
+      {
+        "ext": "log",
+        "name": "Log file",
+        "role": "Editor"
+      },
+      {
+        "ext": "md",
+        "name": "Markdown document",
+        "role": "Editor"
+      },
+      {
+        "ext": "ini",
+        "name": "Configuration file",
+        "role": "Editor"
+      },
+      {
+        "ext": "csv",
+        "name": "CSV file",
+        "role": "Editor"
+      },
+      {
+        "ext": "json",
+        "name": "JSON file",
+        "role": "Editor"
+      }
+    ],
+    "mac": {
+      "icon": "public/logo.png",
+      "category": "public.app-category.productivity",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ]
+    },
+    "win": {
+      "icon": "public/logo.png",
+      "target": "nsis",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "linux": {
+      "icon": "public/logo.png",
+      "category": "Utility",
+      "target": "AppImage",
+      "artifactName": "${productName}-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "electron": "^34.5.8",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.3"
+  }
+}

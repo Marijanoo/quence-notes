@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quence Notes</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="titlebar">
+    <img class="brand" src="logo.png" width="18" height="18" alt="">
+    <div id="tabs" role="tablist"></div>
+    <button id="newtab" class="icon-btn" title="New tab (Ctrl+N)" aria-label="New tab">+</button>
+    <div class="drag"></div>
+    <div id="winctl">
+      <button id="wmin" class="ctl" title="Minimize" aria-label="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button id="wmax" class="ctl" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button id="wclose" class="ctl close" title="Close" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </div>
+  </header>
+  <nav id="menubar">
+    <button class="menu-btn" data-menu="file">File</button>
+    <button class="menu-btn" data-menu="edit">Edit</button>
+    <button class="menu-btn" data-menu="view">View</button>
+    <div class="grow"></div>
+    <button id="settings-btn" class="icon-btn" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </nav>
+  <div id="findbar" hidden>
+    <div class="find-row">
+      <button id="find-toggle" class="icon-btn" title="Toggle replace" aria-label="Toggle replace"><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
+      <input id="find-input" type="text" placeholder="Find" spellcheck="false" autocomplete="off" aria-label="Find">
+      <button id="opt-case" class="opt" title="Match case" aria-pressed="false">Aa</button>
+      <button id="opt-word" class="opt" title="Match whole word" aria-pressed="false">ab</button>
+      <button id="opt-wrap" class="opt on" title="Wrap around" aria-pressed="true"><svg viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 9-3M13 8a5 5 0 0 1-9 3M12 2v3h-3M4 14v-3h3"/></svg></button>
+      <span id="find-count" class="count"></span>
+      <button id="find-prev" class="icon-btn" title="Previous (Shift+Enter)" aria-label="Previous"><svg viewBox="0 0 12 12"><path d="M3 7.5l3-3 3 3"/></svg></button>
+      <button id="find-next" class="icon-btn" title="Next (Enter)" aria-label="Next"><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
+      <button id="find-close" class="icon-btn" title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </div>
+    <div class="find-row" id="replace-row" hidden>
+      <span class="spacer"></span>
+      <input id="replace-input" type="text" placeholder="Replace" spellcheck="false" autocomplete="off" aria-label="Replace with">
+      <button id="replace-one" class="btn small">Replace</button>
+      <button id="replace-all" class="btn small">Replace all</button>
+    </div>
+  </div>
+  <main id="editors"></main>
+  <footer id="statusbar">
+    <span id="st-pos" class="st">Ln 1, Col 1</span>
+    <span id="st-chars" class="st">0 characters</span>
+    <span class="grow"></span>
+    <button id="st-zoom" class="st btn-st" title="Reset zoom">100%</button>
+    <button id="st-eol" class="st btn-st" title="Line endings">Windows (CRLF)</button>
+    <button id="st-enc" class="st btn-st" title="Encoding">UTF-8</button>
+  </footer>
+  <div id="popup" hidden></div>
+  <div id="modal-root"></div>
+  <div id="toast" role="status"></div>
+  <pre id="print-area" aria-hidden="true"></pre>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
